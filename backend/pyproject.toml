@@ -1,0 +1,27 @@
+[tool.pylint.main]
+load-plugins = ["pylint_django"]
+django-settings-module = "GrammerCorrection.settings"
+ignore = ["migrations"]
+jobs = 0
+
+[tool.pylint."messages control"]
+disable = [
+    # The project package "GrammerCorrection" and the app package
+    # "CorrectionAPP" do not follow snake_case. Both names are load-bearing:
+    # "GrammerCorrection" is referenced by DJANGO_SETTINGS_MODULE, wsgi.py,
+    # asgi.py, manage.py, the Dockerfile CMD and every deployment that already
+    # points at it; "CorrectionAPP" is the Django app label recorded in the
+    # django_migrations table of existing databases. Renaming either would
+    # break live deployments for a cosmetic gain, so the warning is suppressed
+    # here rather than the packages being renamed.
+    "invalid-name",
+]
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.pylint.design]
+max-args = 8
+
+[tool.pylint.reports]
+score = true

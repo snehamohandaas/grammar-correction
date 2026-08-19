@@ -1,0 +1,15 @@
+.git
+Dockerfile
+.dockerignore
+node_modules
+dist
+dist-ssr
+.vite
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+.DS_Store
+.vscode
+.idea

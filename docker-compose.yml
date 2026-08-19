@@ -1,0 +1,45 @@
+# Runs the full stack from a fresh clone.
+#
+#   cp .env.example .env      # then set GROQ_API_KEY
+#   docker compose up --build
+#
+# Values come from the optional root .env file via ${VAR:-default}, so this
+# file never references a gitignored path directly and works with no .env
+# present (apart from GROQ_API_KEY, which has no sensible default).
+
+services:
+  backend:
+    build:
+      context: ./backend
+    image: grammar-correction-backend
+    environment:
+      DJANGO_DEBUG: "${DJANGO_DEBUG:-0}"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env}"
+      DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,backend}"
+      DJANGO_CORS_ALLOWED_ORIGINS: "${DJANGO_CORS_ALLOWED_ORIGINS:-http://localhost:5173}"
+      DJANGO_SECURE_SSL_REDIRECT: "${DJANGO_SECURE_SSL_REDIRECT:-0}"
+      GROQ_API_KEY: "${GROQ_API_KEY:?set GROQ_API_KEY in .env}"
+      GROQ_MODEL: "${GROQ_MODEL:-llama-3.1-8b-instant}"
+      # SQLite by default: no database container required.
+      DB_NAME: /data/db.sqlite3
+    volumes:
+      - backend-data:/data
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Baked in at build time by Vite; must be the URL the browser uses.
+        VITE_API_URL: "${VITE_API_URL:-http://localhost:8000}"
+    image: grammar-correction-frontend
+    ports:
+      - "5173:8080"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  backend-data:
