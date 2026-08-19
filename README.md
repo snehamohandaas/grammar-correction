@@ -229,8 +229,8 @@ Liveness probe used by the container healthcheck.
 # Backend
 cd backend
 pip install -r requirements-dev.txt
-python manage.py test                    # 30 tests
-pylint CorrectionAPP GrammerCorrection manage.py
+DJANGO_DEBUG=1 python manage.py test     # 30 tests
+DJANGO_DEBUG=1 pylint CorrectionAPP GrammerCorrection manage.py
 pip-audit --requirement requirements.txt
 
 # Frontend

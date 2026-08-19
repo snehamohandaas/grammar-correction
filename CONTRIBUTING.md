@@ -41,10 +41,12 @@ before opening a pull request — if they pass here, they pass there.
 cd backend
 
 # 1. Lint (fails the build below 9.0/10)
-pylint CorrectionAPP GrammerCorrection manage.py --fail-under=9.0
+# DJANGO_DEBUG=1 is required: pylint-django imports the settings module, which
+# deliberately refuses to load in production mode without real secrets.
+DJANGO_DEBUG=1 pylint CorrectionAPP GrammerCorrection manage.py --fail-under=9.0
 
-# 2. Tests
-python manage.py test --verbosity=2
+# 2. Tests (same reason)
+DJANGO_DEBUG=1 python manage.py test --verbosity=2
 
 # 3. Django deployment configuration check
 DJANGO_DEBUG=0 \
@@ -55,11 +57,16 @@ GROQ_API_KEY=ci-placeholder \
 python manage.py check --deploy --fail-level WARNING
 
 # 4. Dependency vulnerability audit
-pip-audit --requirement requirements.txt --strict
+pip-audit --requirement requirements.txt
 ```
 
-On Windows PowerShell, set the variables in step 3 with `$env:NAME = "value"`
-on separate lines rather than the inline `NAME=value` prefix syntax.
+On Windows PowerShell the inline `NAME=value` prefix is not supported. Set
+the variables with `$env:NAME = "value"` on their own line first, for example
+`$env:DJANGO_DEBUG = "1"` before steps 1 and 2.
+
+A `DJANGO_DEBUG=1` prefix wins over any value in your `.env` file, because
+`load_dotenv()` does not override variables already present in the
+environment.
 
 ### Frontend
 
